@@ -1,0 +1,28 @@
+name: Build Windows Installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Download source
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://muse.ai/files/1414086208454636/1690015422608698/sjsj7e0ot7s3ced9xp4hnhy0/apni-dukaan-source.zip" -OutFile source.zip
+          Expand-Archive source.zip -DestinationPath . -Force
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx electron-builder --win nsis portable --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Apni-Dukaan-Windows-Installer
+          path: |
+            release/*.exe
+            release/latest.yml
